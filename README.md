@@ -33,7 +33,7 @@ require("ttymap.pack").setup({
 
 ## Tests
 
-`lua5.4 test/algorithm.lua` checks the algorithm against published points.
+`ttymap test` (ttymap v0.16.0 or later) checks the algorithm against published points.
 
 ## License
 
