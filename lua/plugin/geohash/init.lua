@@ -16,6 +16,14 @@ local DJIA_TIMEOUT_S = 20
 local FLY_ZOOM = 8
 
 local djia_memo = {}
+---@class geohash.Pending
+---@field date string
+---@field djia_date string
+---@field g_lat { deg: integer, neg: boolean }
+---@field g_lon { deg: integer, neg: boolean }
+---@field started integer
+---@field job? ttymap.Job
+---@type geohash.Pending?
 local pending = nil
 local current = nil
 local card = nil
@@ -112,7 +120,7 @@ local function open_card()
 end
 
 local function finish(djia)
-    local p = pending
+    local p = pending --[[@as geohash.Pending]]
     pending = nil
     local lat, lon = algo.compute(p.date, djia, p.g_lat, p.g_lon)
     current = {

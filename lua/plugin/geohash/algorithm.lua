@@ -16,8 +16,13 @@ function M.is_west_of_30w(lon_g) return lon_g.neg and lon_g.deg >= 30 end
 
 function M.shift_day(date, delta)
     local y, m, d = date:match("^(%d%d%d%d)-(%d%d)-(%d%d)$")
-    local t = os.time({ year = tonumber(y), month = tonumber(m), day = tonumber(d) + delta, hour = 12 })
-    return os.date("%Y-%m-%d", t)
+    local t = os.time({
+        year = tonumber(y) --[[@as integer]],
+        month = tonumber(m) --[[@as integer]],
+        day = tonumber(d) + delta,
+        hour = 12,
+    })
+    return os.date("%Y-%m-%d", t) --[[@as string]]
 end
 
 function M.valid_date(date)
