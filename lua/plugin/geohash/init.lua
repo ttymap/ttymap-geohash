@@ -3,10 +3,10 @@
 -- DJIA openings come from Crox's keyless service, which answers with the
 -- latest opening on or before the requested date (404 until published).
 
-local algo    = require "plugin.geohash.algorithm"
-local fmt     = require "ttymap.fmt"
-local geo     = require "ttymap.geo"
-local loc     = require "ttymap.location"
+local algo = require "plugin.geohash.algorithm"
+local fmt = require "ttymap.fmt"
+local geo = require "ttymap.geo"
+local loc = require "ttymap.location"
 local window = require "ttymap.window"
 
 local DJIA_URL = "http://geo.crox.net/djia/%s/%s/%s"
@@ -16,6 +16,14 @@ local DJIA_TIMEOUT_S = 20
 local FLY_ZOOM = 8
 
 local djia_memo = {}
+---@class geohash.Pending
+---@field date string
+---@field djia_date string
+---@field g_lat { deg: integer, neg: boolean }
+---@field g_lon { deg: integer, neg: boolean }
+---@field started integer
+---@field job? ttymap.Job
+---@type geohash.Pending?
 local pending = nil
 local current = nil
 local card = nil
@@ -43,8 +51,12 @@ local function card_lines()
     if not c then return {} end
     local lines = {
         { { text = "geohash · " .. c.date, style = "accent" } },
-        { { text = string.format("graticule  %s, %s",
-            algo.graticule_label(c.g_lat), algo.graticule_label(c.g_lon)), style = "body" } },
+        {
+            {
+                text = string.format("graticule  %s, %s", algo.graticule_label(c.g_lat), algo.graticule_label(c.g_lon)),
+                style = "body",
+            },
+        },
         { { text = string.format("target     %.6f, %.6f", c.lat, c.lon), style = "body" } },
     }
     local here = loc.cached()
@@ -54,8 +66,17 @@ local function card_lines()
         local bearing = deg and geo.compass(deg) or ""
         table.insert(lines, { { text = string.format("from you   %s %s", dist, bearing), style = "body" } })
     end
-    table.insert(lines, { { text = string.format("DJIA       %s (≤ %s%s)",
-        c.djia, c.djia_date, c.djia_date ~= c.date and ", 30W rule" or ""), style = "muted" } })
+    table.insert(lines, {
+        {
+            text = string.format(
+                "DJIA       %s (≤ %s%s)",
+                c.djia,
+                c.djia_date,
+                c.djia_date ~= c.date and ", 30W rule" or ""
+            ),
+            style = "muted",
+        },
+    })
     return lines
 end
 
@@ -80,13 +101,13 @@ local function open_card()
     card = ttymap.window.open({
         name = "geohash",
         keys = {
-            { key = "Enter",   label = "fly to" },
+            { key = "Enter", label = "fly to" },
             { key = "q / Esc", label = "close" },
         },
         render = card_lines,
         handle_key = function(key)
             if key.code == "Enter" and current then
-                ttymap.map.fly{ lon = current.lon, lat = current.lat, zoom = FLY_ZOOM }
+                ttymap.map.fly { lon = current.lon, lat = current.lat, zoom = FLY_ZOOM }
                 return nil
             end
             if window.is_close_key(key) then
@@ -99,22 +120,29 @@ local function open_card()
 end
 
 local function finish(djia)
-    local p = pending
+    local p = pending --[[@as geohash.Pending]]
     pending = nil
     local lat, lon = algo.compute(p.date, djia, p.g_lat, p.g_lon)
     current = {
-        date = p.date, djia = djia, djia_date = p.djia_date,
-        g_lat = p.g_lat, g_lon = p.g_lon, lat = lat, lon = lon,
+        date = p.date,
+        djia = djia,
+        djia_date = p.djia_date,
+        g_lat = p.g_lat,
+        g_lon = p.g_lon,
+        lat = lat,
+        lon = lon,
         box = graticule_box(p.g_lat, p.g_lon),
     }
-    ttymap.map.fly{ lon = lon, lat = lat, zoom = FLY_ZOOM }
+    ttymap.map.fly { lon = lon, lat = lat, zoom = FLY_ZOOM }
     ttymap.notify(string.format("geohash %s: %.6f, %.6f", p.date, lat, lon))
 end
 
 local function on_tick(frame)
     if pending then
         local body, err
-        if pending.job then body, err = pending.job:try_take() end
+        if pending.job then
+            body, err = pending.job:try_take()
+        end
         if err then
             ttymap.notify("geohash: DJIA fetch failed (" .. err .. ")", { level = "warn" })
             stop()
@@ -130,8 +158,10 @@ local function on_tick(frame)
                 return
             end
         elseif os.time() - pending.started > DJIA_TIMEOUT_S then
-            ttymap.notify("geohash: no DJIA opening for " .. pending.djia_date
-                .. " (not published yet, or offline)", { level = "warn" })
+            ttymap.notify(
+                "geohash: no DJIA opening for " .. pending.djia_date .. " (not published yet, or offline)",
+                { level = "warn" }
+            )
             stop()
             return
         end
@@ -149,9 +179,7 @@ local function start(date, lat, lon)
     local djia_date = algo.djia_date(date, g_lon)
     pending = { date = date, djia_date = djia_date, g_lat = g_lat, g_lon = g_lon, started = os.time() }
     current = nil
-    if not tick_handle then
-        tick_handle = ttymap.on_tick(on_tick)
-    end
+    if not tick_handle then tick_handle = ttymap.on_tick(on_tick) end
     open_card()
     local memo = djia_memo[djia_date]
     if memo then
@@ -162,9 +190,7 @@ local function start(date, lat, lon)
     pending.job = ttymap.http.fetch_cached(string.format(DJIA_URL, y, m, d), DJIA_TTL_S)
 end
 
-local function today()
-    return os.date("%Y-%m-%d")
-end
+local function today() return os.date("%Y-%m-%d") end
 
 ttymap.register_palette_command({
     label = "Geohash today (your graticule)",
@@ -183,24 +209,23 @@ ttymap.register_palette_command({
         prompt.query = ""
         ttymap.palette.open({
             prompt = "date (YYYY-MM-DD, empty = today)> ",
-            filter = function(query)
-                prompt.query = query:match("^%s*(.-)%s*$") or ""
-            end,
+            filter = function(query) prompt.query = query:match("^%s*(.-)%s*$") or "" end,
             items = function()
                 local date = prompt.query == "" and today() or prompt.query
                 local cam = ttymap.map.camera()
-                local label = string.format("Geohash %s in %s, %s", date,
+                local label = string.format(
+                    "Geohash %s in %s, %s",
+                    date,
                     algo.graticule_label(algo.graticule_of(cam.lat)),
-                    algo.graticule_label(algo.graticule_of(cam.lon)))
-                if not algo.valid_date(date) then
-                    return { { label = label, hint = "invalid date" } }
-                end
+                    algo.graticule_label(algo.graticule_of(cam.lon))
+                )
+                if not algo.valid_date(date) then return { { label = label, hint = "invalid date" } } end
                 return { { label = label, hint = "Enter to run" } }
             end,
             execute = function()
                 local date = prompt.query == "" and today() or prompt.query
                 if not algo.valid_date(date) then
-                    ttymap.notify("geohash: invalid date \"" .. date .. "\"", { level = "warn" })
+                    ttymap.notify('geohash: invalid date "' .. date .. '"', { level = "warn" })
                     return
                 end
                 local cam = ttymap.map.camera()

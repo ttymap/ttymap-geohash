@@ -3,10 +3,70 @@
 local M = {}
 
 local S = {
-     7, 12, 17, 22,  7, 12, 17, 22,  7, 12, 17, 22,  7, 12, 17, 22,
-     5,  9, 14, 20,  5,  9, 14, 20,  5,  9, 14, 20,  5,  9, 14, 20,
-     4, 11, 16, 23,  4, 11, 16, 23,  4, 11, 16, 23,  4, 11, 16, 23,
-     6, 10, 15, 21,  6, 10, 15, 21,  6, 10, 15, 21,  6, 10, 15, 21,
+    7,
+    12,
+    17,
+    22,
+    7,
+    12,
+    17,
+    22,
+    7,
+    12,
+    17,
+    22,
+    7,
+    12,
+    17,
+    22,
+    5,
+    9,
+    14,
+    20,
+    5,
+    9,
+    14,
+    20,
+    5,
+    9,
+    14,
+    20,
+    5,
+    9,
+    14,
+    20,
+    4,
+    11,
+    16,
+    23,
+    4,
+    11,
+    16,
+    23,
+    4,
+    11,
+    16,
+    23,
+    4,
+    11,
+    16,
+    23,
+    6,
+    10,
+    15,
+    21,
+    6,
+    10,
+    15,
+    21,
+    6,
+    10,
+    15,
+    21,
+    6,
+    10,
+    15,
+    21,
 }
 
 local T = {}
@@ -14,16 +74,11 @@ for i = 1, 64 do
     T[i] = math.floor(math.abs(math.sin(i)) * 4294967296) & 0xffffffff
 end
 
-local function leftrotate(x, n)
-    return ((x << n) | (x >> (32 - n))) & 0xffffffff
-end
+local function leftrotate(x, n) return ((x << n) | (x >> (32 - n))) & 0xffffffff end
 
 function M.hex(input)
     local len = #input
-    local data = input
-        .. "\x80"
-        .. string.rep("\0", (55 - len) % 64)
-        .. string.pack("<I8", len * 8)
+    local data = input .. "\x80" .. string.rep("\0", (55 - len) % 64) .. string.pack("<I8", len * 8)
 
     local a0, b0, c0, d0 = 0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476
 
