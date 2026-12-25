@@ -8,17 +8,11 @@ local M = {}
 M.W30_START = "2008-05-27"
 
 -- A graticule is a signed integer where -0 and 0 are distinct, so keep the sign separately.
-function M.graticule_of(coord)
-    return { deg = math.floor(math.abs(coord)), neg = coord < 0 }
-end
+function M.graticule_of(coord) return { deg = math.floor(math.abs(coord)), neg = coord < 0 } end
 
-function M.graticule_label(g)
-    return (g.neg and "-" or "") .. g.deg
-end
+function M.graticule_label(g) return (g.neg and "-" or "") .. g.deg end
 
-function M.is_west_of_30w(lon_g)
-    return lon_g.neg and lon_g.deg >= 30
-end
+function M.is_west_of_30w(lon_g) return lon_g.neg and lon_g.deg >= 30 end
 
 function M.shift_day(date, delta)
     local y, m, d = date:match("^(%d%d%d%d)-(%d%d)-(%d%d)$")
@@ -34,9 +28,7 @@ end
 -- The date to ask for "latest DJIA opening on or before". East of 30W
 -- (from W30_START on) that is the day before `date`.
 function M.djia_date(date, lon_g)
-    if M.is_west_of_30w(lon_g) or date < M.W30_START then
-        return date
-    end
+    if M.is_west_of_30w(lon_g) or date < M.W30_START then return date end
     return M.shift_day(date, -1)
 end
 

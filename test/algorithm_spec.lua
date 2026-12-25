@@ -19,8 +19,12 @@ describe("algorithm", function()
             points[#points + 1] = string.format("%.5f,%.5f", lat, lon)
         end
         local got = table.concat(points, " ")
-        assert(got == "37.85771,-122.54454 68.20968,-30.10144 68.12537,-29.57711 "
-            .. "41.87718,-87.97394 -36.87241,144.51703 51.47908,-0.15883", got)
+        assert(
+            got
+                == "37.85771,-122.54454 68.20968,-30.10144 68.12537,-29.57711 "
+                    .. "41.87718,-87.97394 -36.87241,144.51703 51.47908,-0.15883",
+            got
+        )
     end)
 
     it("follows the 30W rule for the DJIA date", function()
