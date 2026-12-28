@@ -193,6 +193,7 @@ end
 local function today() return os.date("%Y-%m-%d") end
 
 ttymap.register_palette_command({
+    id = "geohash_today",
     label = "Geohash today (your graticule)",
     invoke = function()
         loc.get(function(here)
@@ -204,6 +205,7 @@ ttymap.register_palette_command({
 local prompt = { query = "" }
 
 ttymap.register_palette_command({
+    id = "geohash_center",
     label = "Geohash in map-center graticule (date)",
     invoke = function()
         prompt.query = ""
