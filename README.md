@@ -15,6 +15,14 @@ The map flies to the point and marks it, draws the graticule, and a window
 gives the point and the Dow Jones value it came from, and your distance
 once ttymap knows where you are.
 
+The commands have no keys of their own. To run one with a key, bind it to its id,
+`geohash_today` or `geohash_center`, in your `init.lua`:
+
+```lua
+ttymap.keymap.set("geohash_today", "u")
+ttymap.keymap.set("geohash_center", "U")
+```
+
 ![The point for 2026-12-18 west of Tokyo](assets/geohash.png)
 
 ## Install
@@ -33,7 +41,8 @@ require("ttymap.pack").setup({
 
 ## Tests
 
-`ttymap test` (ttymap v0.16.0 or later) checks the algorithm against published points.
+`ttymap test` (ttymap v0.16.0 or later) checks the algorithm against published points,
+and that each command runs on the key bound to its id.
 
 ## License
 
